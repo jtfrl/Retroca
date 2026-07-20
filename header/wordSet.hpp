@@ -13,6 +13,7 @@
 
 class Word{
     protected:
+    // apenas classes derivadas vão ter acesso
         std::string w;
         int size;
         Word() = default;
@@ -25,7 +26,8 @@ class Word{
         }
         Word(const char* word): Word(std::string (word)){      
         } 
-        std::string seeWord(){
+
+        std::string seeWord() const{
             return w;
         }
 
@@ -34,13 +36,35 @@ class Word{
             return size;
         }
 
+         //função que vai servir para trocar a cadeia de * pela 
+        //letra certa correspondente          
+            
         std::stack<char> correctLetter(std::string p, 
-            std::map<int, Word> w, int v){}
-            //função que vai servir para trocar a cadeia de * pela 
-            //letra certa correspondente           
+            std::map<int, Word> w, int v){
+                std::stack<char> resultStack;
+
+                auto it=w.find(v); //mapeamento da palavra com o número de 'v'
+                if(it==w.end()) throw std::out_of_range("ID da palavra não foi encontrado");
+
+                std::string target_pal=it->second.seeWord(); //usamos o segundo atributo do mapeamento
+
+                if(p.length()!=target_pal.length()) throw std::invalid_argument("Tamanho da palavra é maior que a palavra correta");
+
+                for(size_t i=0; i<target_pal.length(); i++){
+                    if(p[i]==target_pal[i]) resultStack.push(target_pal[i]);
+                    else resultStack.push('*'); // caso não encontremos a letra, haverá um * no lugar da letra errada
+                }
+
+                return resultStack;
+            }
+     
         
         bool operator<(const Word& v) const{
             return this->w<v.w;
+        }
+
+        bool isComplete() const{
+            return w.find('*') == std::string::npos; //localiza até o fim da string se há '*'
         }
 
 };
@@ -82,18 +106,21 @@ class Def{
         void setDef(std::string d){
             def=d;
         }
+
+        int getChoice() const {return choice;}
 };
 
 //herda de Def e de Word
 class WordDef : public Def, public Word{
     private:
     std::map<int, Word> wd;
+    std::map<int, Def> df;
 
     public:
     WordDef(): Def("", 0), Word(){} // padrão
 
-    WordDef(std::map<int, Word> WD, std::string word, std::string def, int id):
-     Def(def, id), Word(word), wd(std::move(WD)) {
+    WordDef(std::map<int, Word> WD, std::map<int, Def> DF):
+     Word(), Def(), wd(std::move(WD)), df(std::move(DF)) {
     }
 
     //getDef  
@@ -121,34 +148,48 @@ class WordDef : public Def, public Word{
     }
     */
 
-    bool checkPal(const std::string& _w){ //previne mudanças na palavra escolhida pelo usuário
-        return _w==w;
+    //previne mudanças na palavra escolhida pelo usuário
+    bool checkPal(const std::string& _w, int id) const { 
+
+        auto it=wd.find(id);
+        if(it==wd.end()){
+            return false;
+        }
+        return _w==it->second.seeWord();
     }
 
-    // revela todas as letras
-    void reveal(const std::string& _w){
+    // revela todas as letras, usando o identificador da palavra e o guess (_w)
+    void reveal(const std::string& _w, int id){
+        auto it=wd.find(id);
+        Word& target_pal=it->second;
+
+        /* EM AJUSTE
         for(size_t i=0; i<_w.length() && i<w.length(); i++){
-            if(_w[i]==w[i]){
-                //incluir revealLetter de word aqui
+            if(_w[i]==target_pal[i]){
+                // desenvolver reveal letter em Word
             } 
         }
+            */
     }
 
+    bool isWordComplete(int id) const{
+        auto it=wd.find(id);
+        if(it==wd.end()){ return false; }
+        return it->second.isComplete();
+    }
 };
 
 
 class Star{
     public: 
     
-    //std::vector<std::string> estrelas={"*","*","*","*","*","*"};
     std::vector<std::string> estrelas;
     bool allStarsChange;
     bool someStarsChange=false;
     std::vector<bool> pos_rev; // posições reveladas
 
-    Star(): estrelas(5, "* * * * * *"), allStarsChange(false), pos_rev(5, someStarsChange){
-       
-    }
+    Star(): estrelas(5, "* * * * * *"), allStarsChange(false), pos_rev(5, someStarsChange){}
+
     Star(const std::vector<std::string>& iniStars): 
         estrelas(iniStars), allStarsChange(false), pos_rev(iniStars.size(), false){
             if(estrelas.size()>5) estrelas.resize(5); // reajuste no tamanho
