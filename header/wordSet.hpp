@@ -67,6 +67,11 @@ class Word{
             return w.find('*') == std::string::npos; //localiza até o fim da string se há '*'
         }
 
+        void revealLetter(char c, int pos){
+            if(pos<0 || pos>w.length()) return;
+            w[pos]=c;
+        }
+
 };
 
 class Def{
@@ -224,19 +229,25 @@ class Star{
        if(idx<0 || idx>=etl.size()){
         throw std::out_of_range("Tamanho inválido para o vetor de palavras \n - | - Invalid word index \n");
        }
-       /*
-       // como o acesso aleatório de uma stack não é possível
-       // vamos alocar os dados da pilha em um outro container 
-       // o tempContainer terá as estrelas atuais que restam
-       
-       */
-      std::vector<char> tempContainer; // container temporário que vai tomar os dados da stack
+        std::string& atualEtl=estrelas[idx];       
+        std::stack<char> tempContainer=etl; // container temporário que vai tomar os dados da stack
 
-        while(!etl.empty()){
+        size_t pos=0;
+        while(!tempContainer.empty() && pos<atualEtl.length()){
+            /*
             tempContainer.push_back(etl.top()); // toma a letra que está no topo
             etl.pop();
-        }
+            */
+           char c=tempContainer.top();
+           tempContainer.pop();
 
+           // atualização quando houver letra
+           if(c!='*'){
+            atualEtl[pos]=c;
+           }
+           pos++;
+        }
+        /*
         if(idx<tempContainer.size()) char c=tempContainer[idx];
 
        std::stack<char> tempStack=etl;
@@ -251,6 +262,7 @@ class Star{
             if(w!='*') tempContainer[pos]=w;
             pos++;
        }
+            */
 
        checkStarsIfRev(idx);
        updateAllStars();
