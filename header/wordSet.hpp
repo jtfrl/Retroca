@@ -91,9 +91,6 @@ class Def{
             if(choice<1||choice>6){
                 throw std::invalid_argument("Número da def. precisa ser inteiro e estar entre 1 e 5");       
             }
-
-            //std::pair<std::string, int> defpair;
-            //ver como atribuir: escolha e definição
         }
 
         std::string seeDef() const {
@@ -215,9 +212,6 @@ class Star{
             for(size_t i=0; i<5; i++){
                 int index=i+1;
                 std::cout<<index<<". "<<word_fromUser[i]<<std::endl;
-                /*
-                */
-                //std::cout<<index<<". "; 
             }
 
         }
@@ -226,18 +220,15 @@ class Star{
 
     std::string changeStars(std::stack<char> etl, int idx){ // idx 
         int count=0; //aqui o count vai contar se todos mudam;
-       if(idx<0 || idx>=etl.size()){
-        throw std::out_of_range("Tamanho inválido para o vetor de palavras \n - | - Invalid word index \n");
-       }
+            if(idx<0 || idx>=etl.size()){
+                throw std::out_of_range("Tamanho inválido para o vetor de palavras \n - | - Invalid word index \n");
+            }
         std::string& atualEtl=estrelas[idx];       
         std::stack<char> tempContainer=etl; // container temporário que vai tomar os dados da stack
 
         size_t pos=0;
         while(!tempContainer.empty() && pos<atualEtl.length()){
-            /*
-            tempContainer.push_back(etl.top()); // toma a letra que está no topo
-            etl.pop();
-            */
+    
            char c=tempContainer.top();
            tempContainer.pop();
 
